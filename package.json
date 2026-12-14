@@ -3,9 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "auth": "node scripts/auth.mjs",
-    "start": "node src/server.mjs"
+    "start": "node src/server.mjs",
+    "check": "node --check src/server.mjs && node --check scripts/auth.mjs",
+    "test": "npm run check"
   }
 }
