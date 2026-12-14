@@ -38,6 +38,16 @@ npm start
 
 The service binds to `127.0.0.1:8787` by default. It requires the bridge bearer token on every route except `/health`.
 
+## Run in GitHub Codespaces (recommended for first test)
+
+1. Open the repository and choose **Code → Codespaces → Create codespace on main**.
+2. In the Codespace terminal run `npm run auth`, then approve the one-time code at the Emuly verification page.
+3. Create `.env` from `.env.example` and set `BRIDGE_ACCESS_TOKEN` to a random secret of at least 24 characters.
+4. Run `HOST=0.0.0.0 npm start`.
+5. In the Codespaces **Ports** tab, keep port 8787 private for local testing. Only change it to Public when you are ready to connect a trusted external client; the bridge still requires its bearer token.
+
+Do not put either token in a commit, issue, or chat message.
+
 ## 4. Try it
 
 ```sh
