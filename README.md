@@ -1,45 +1,60 @@
 # Emuly ↔ ChatGPT Bridge
 
-Проект для безопасного взаимодействия ChatGPT с Android-эмулятором Emuly.
+A small, allowlisted HTTP bridge between an Emuly Android phone and an AI client.
 
-## Статус
+## Current scope
 
-**Начальная подготовка.** Репозиторий создан; интеграция с Emuly и подключение к ChatGPT ещё не настроены.
+- List phones and inspect phone state.
+- Start/stop a phone (stopping preserves its data).
+- Capture a screenshot and read the UI tree.
+- Tap coordinates and type restricted printable text.
+- ChatGPT Actions contract: `openapi.yaml`.
 
-## Цель
+It does **not** create or delete phones, run arbitrary shell commands, or expose ADB directly.
 
-Дать подключённому AI-клиенту возможность выполнять ограниченный набор действий на виртуальном Android:
-- получить состояние устройства;
-- запросить снимок экрана;
-- установить APK;
-- запустить приложение;
-- выполнить нажатие или ввод текста;
-- получить результат и журнал выполнения.
+## Requirements
 
-## Архитектура
+- Node.js 22+
+- An Emuly account and GitHub sign-in
+- A secure deployment if connecting from outside your own computer
 
-```
-ChatGPT (подключённый MCP-клиент)
-          |
-          | HTTPS + авторизация
-          v
-Bridge service (этот проект)
-          |
-          | официальный Emuly API / CLI
-          v
-Emuly Codespace → Android emulator
+## 1. Get an Emuly agent key
+
+```sh
+npm run auth
 ```
 
-Bridge не должен обходить авторизацию Emuly или GitHub и не должен принимать произвольные shell-команды от внешнего клиента.
+Open the Emuly verification URL, approve the displayed one-time code, then return to the terminal. The helper stores the resulting key in local `.env`. Never share or commit this file.
 
-## Безопасность
+## 2. Configure the bridge
 
-- Не хранить токены, пароли, cookies и приватные ключи в Git.
-- Секреты передавать только через переменные окружения/хранилище секретов.
-- Использовать allowlist действий, проверку входных данных и журналирование.
-- Опасные действия (удаление данных, сброс устройства, отправка сообщений, покупки) запрещать по умолчанию или требовать отдельного подтверждения.
-- Не публиковать endpoint управления без аутентификации.
+Copy `.env.example` to `.env`. Set `BRIDGE_ACCESS_TOKEN` to a long random secret (at least 24 characters). The Emuly key is filled by `npm run auth`.
 
-## Следующие этапы
+## 3. Run locally
 
-См. [PLAN.md](docs/PLAN.md).
+```sh
+npm start
+```
+
+The service binds to `127.0.0.1:8787` by default. It requires the bridge bearer token on every route except `/health`.
+
+## 4. Try it
+
+```sh
+curl http://127.0.0.1:8787/health
+curl -H "Authorization: Bearer YOUR_BRIDGE_ACCESS_TOKEN" http://127.0.0.1:8787/phones
+```
+
+## 5. Connect ChatGPT
+
+For a ChatGPT custom GPT Action, deploy this service to a trusted HTTPS host, set the OpenAPI server URL in `openapi.yaml`, and configure the Action's bearer authentication with `BRIDGE_ACCESS_TOKEN`. Keep both secrets in the host's secret manager, not in GitHub.
+
+This GitHub repository is source code only: GitHub does not run the bridge. ChatGPT cannot reach a service bound to localhost. Do not expose the service publicly until HTTPS and bearer authentication are configured.
+
+## Security
+
+- Bind to localhost unless using a properly secured HTTPS deployment.
+- Keep `.env` out of Git.
+- Use a unique random bridge token.
+- Never paste Emuly or bridge keys into chat, screenshots, issues or commits.
+- Destructive phone deletion and arbitrary shell commands are intentionally not exposed.
